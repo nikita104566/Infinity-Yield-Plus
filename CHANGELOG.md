@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-11-29
+
+Command rows in the panel show a short description next to the name, and the search bar finds commands by that description too.
+
 ## 7.63 — 2026-10-06
 
 ### Added
