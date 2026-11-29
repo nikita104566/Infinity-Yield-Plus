@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -1386,6 +1386,16 @@ function applyUiLanguage()
 		else
 			BindTriggerSelect.Text = T("keybindKeyDown")
 		end
+	end
+	if type(applyCmdRowText) == "function" and type(cmdButtonsList) == "function" then
+		for _, btn in ipairs(cmdButtonsList()) do
+			if btn and btn:IsA("TextButton") and btn.Name ~= "IYR_SUGGEST" then
+				applyCmdRowText(btn, btn.Text)
+			end
+		end
+	end
+	if Cmdbar and Cmdbar:IsFocused() and type(scheduleIndexContents) == "function" then
+		scheduleIndexContents(Cmdbar.Text, true, true)
 	end
 end
 
@@ -2254,7 +2264,7 @@ cmdSelectionPainted = false
 visibleCmdButtons = {}
 playerSuggestButtons = {}
 
-function formatCmdRich(text, query)
+function formatCmdRich(text, query, nameColor)
 	if not text or text == "" then
 		return ""
 	end
@@ -2276,7 +2286,8 @@ function formatCmdRich(text, query)
 			extra[#extra + 1] = part
 		end
 	end
-	local html = "<font color=\"#B8B4CC\">·</font> <font color=\"#F4F4F8\">" .. primary .. "</font>"
+	local nameCol = nameColor or "#F4F4F8"
+	local html = "<font color=\"#B8B4CC\">·</font> <font color=\"" .. nameCol .. "\">" .. primary .. "</font>"
 	local q = tostring(query or ""):lower()
 	local shown = nil
 	if q ~= "" then
@@ -2313,7 +2324,36 @@ function applyCmdRowText(btn, text)
 				q = tostring(Cmdbar.Text or "")
 				q = q:match("^(%S+)") or ""
 			end
-			label.Text = formatCmdRich(text, q)
+			local nameColor = nil
+			local title = btn:GetAttribute("Title") or text
+			if type(isFavoriteCmd) == "function" and isFavoriteCmd(title) then
+				nameColor = "#FFD666"
+			end
+			local html = formatCmdRich(text, q, nameColor)
+			local rawDesc = btn:GetAttribute("Desc")
+			if rawDesc and rawDesc ~= "" and type(getLocalizedDesc) == "function" then
+				local desc = getLocalizedDesc(title, rawDesc)
+				if desc ~= "" and desc ~= T("noDesc") then
+					desc = tostring(desc):gsub("[%c]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+					local maxChars = 36
+					if utf8 and utf8.len and utf8.offset then
+						local n = utf8.len(desc)
+						if n and n > maxChars then
+							local cut = utf8.offset(desc, maxChars + 1)
+							if cut then
+								desc = desc:sub(1, cut - 1):gsub("%s+$", "")
+							end
+						end
+					elseif #desc > maxChars then
+						desc = desc:sub(1, maxChars):gsub("%s+$", "")
+					end
+					if desc ~= "" then
+						desc = desc:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+						html = html .. " <font color=\"#9A94B0\">- " .. desc .. "</font>"
+					end
+				end
+			end
+			label.Text = html
 		end
 	end
 end
@@ -11885,6 +11925,23 @@ IndexContents = function(str,bool,cmdbar,Ianim)
                     end
                 else
                 score = commandScore(v.Text, str)
+                if str ~= "" and score < 200 then
+                    local rawDesc = v:GetAttribute("Desc")
+                    if rawDesc and rawDesc ~= "" then
+                        local ql = cmdQueryLower(str)
+                        local hit = string.find(string.lower(tostring(rawDesc)), ql, 1, true) ~= nil
+                        if not hit and uiLang == "ru" and CMD_DESC_RU then
+                            local key = cmdPrimaryKey(v:GetAttribute("Title") or v.Text)
+                            local ru = CMD_DESC_RU[key]
+                            if ru and ru ~= "" and string.find(string.lower(tostring(ru)), ql, 1, true) then
+                                hit = true
+                            end
+                        end
+                        if hit then
+                            score = math.max(score, 220)
+                        end
+                    end
+                end
             end
             if score > 0 and v.Text ~= "" then
                 ranked[#ranked + 1] = {btn = v, score = score}
@@ -27215,7 +27272,7 @@ end))
 		local pingS = type(ping) == "number" and string.format("%.0f ms", ping) or "n/a"
 		local fpsS = type(fps) == "number" and string.format("%.0f", fps) or "n/a"
 		local nPlrs = tostring(#game:GetService("Players"):GetPlayers())
-		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.63"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
+		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.64"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
 		notify(T("sesTitle"), msg)
 	end)
 
@@ -27296,7 +27353,7 @@ end))
 			mem = string.format("%.1f MB", game:GetService("Stats"):GetTotalMemoryUsageMb())
 		end)
 		local body = table.concat({
-			tostring(currentVersion or "7.63"),
+			tostring(currentVersion or "7.64"),
 			name .. " " .. uid,
 			"place " .. pId,
 			"job " .. jId,
@@ -27347,7 +27404,7 @@ end))
 		local clipState = (type(setclipboard) == "function" or type(toclipboard) == "function" or type(everyClipboard) == "function") and "clip+" or "clip-"
 		local fs = (type(writefile) == "function" and type(readfile) == "function") and "fs+" or "fs-"
 		local hook = (type(hookfunction) == "function" or type(hookfunc) == "function") and "hook+" or "hook-"
-		local ver = tostring(currentVersion or "7.63")
+		local ver = tostring(currentVersion or "7.64")
 		notify(T("envTitle"), table.concat({
 			ver,
 			exec,
