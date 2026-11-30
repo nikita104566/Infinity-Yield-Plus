@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-11-30
+
+### Improved
+- Studio Run History shows the whole command, says when the log is empty, and a click puts that command back in the add field.
+
 ## 7.63 — 2026-10-06
 
 ### Added
