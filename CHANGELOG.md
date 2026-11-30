@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-11-30
+
+- Join Logs show the full card (name, id, age, Roblox date), Clear no longer piles the next players on one spot, and chat lines keep a real height.
+
 ## 7.63 — 2026-10-06
 
 ### Added

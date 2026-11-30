@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -853,6 +853,12 @@ UI_L = {
 		histCleared = "History",
 		histClearedText = "Command history cleared",
 		eeNoCmdMatchHint = "Clear the box or type another name.",
+		logUser = "User: %s",
+		logJoinedAt = "In server: %s",
+		logUserId = "ID: %s",
+		logAge = "Age: %s",
+		logSince = "Since: %s",
+		logNA = "n/a",
 	},
 	ru = {
 		command = "Команда",
@@ -1138,6 +1144,12 @@ UI_L = {
 		histCleared = "История",
 		histClearedText = "История команд очищена",
 		eeNoCmdMatchHint = "Очисти поле или введи другое имя.",
+		logUser = "Игрок: %s",
+		logJoinedAt = "На сервере: %s",
+		logUserId = "ID: %s",
+		logAge = "Возраст: %s",
+		logSince = "С: %s",
+		logNA = "нет",
 	},
 }
 
@@ -1569,6 +1581,8 @@ Toggle_2 = Instance.new("TextButton")
 Clear_2 = Instance.new("TextButton")
 scroll_3 = Instance.new("ScrollingFrame")
 listlayout = Instance.new("UIListLayout",scroll_3)
+listlayout.SortOrder = Enum.SortOrder.LayoutOrder
+listlayout.Padding = UDim.new(0, 4)
 selectChat = Instance.new("TextButton")
 selectJoin = Instance.new("TextButton")
 
@@ -10166,9 +10180,17 @@ local lastMessage = nil
 local lastLabel = nil
 local dupeCount = 1
 function CreateLabel(Name, Text)
-    if lastMessage == Name..Text then
+    local function lineHeight(line)
+        local bounds = TextService:GetTextSize(tostring(line or ""), 14, Enum.Font.SourceSans, Vector2.new(300, 2000))
+        local h = math.ceil(bounds.Y)
+        if h < 16 then h = 16 end
+        return h
+    end
+    if lastMessage == Name..Text and lastLabel and lastLabel.Parent then
         dupeCount += 1
-        lastLabel.Text = Time()..' - ['..Name..']: '..Text..' (x'..dupeCount..')'
+        local line = Time()..' - ['..Name..']: '..Text..' (x'..dupeCount..')'
+        lastLabel.Text = line
+        lastLabel.Size = UDim2.new(0, 322, 0, lineHeight(line))
     else
         if dupeCount > 1 then dupeCount = 1 end
         if #scroll_2:GetChildren() >= 2546 then
@@ -10186,13 +10208,15 @@ function CreateLabel(Name, Text)
         local tl = Instance.new('TextLabel')
         lastMessage = Name..Text
         lastLabel = tl
+        local line = Time().." - ["..Name.."]: "..Text
+        local h = lineHeight(line)
         tl.Name = Name
         tl.Parent = scroll_2
         tl.ZIndex = 10
 		tl.RichText = true
-		tl.Text = Time().." - ["..Name.."]: "..Text
-		tl.Text = tl.ContentText
-        tl.Size = UDim2.new(0,322,0,84)
+		tl.Text = line
+		tl.Text = tl.ContentText ~= "" and tl.ContentText or line
+        tl.Size = UDim2.new(0,322,0,h)
         tl.BackgroundTransparency = 1
         tl.BorderSizePixel = 0
         tl.Font = "SourceSans"
@@ -10204,74 +10228,92 @@ function CreateLabel(Name, Text)
         tl.TextXAlignment = "Left"
         tl.TextYAlignment = "Top"
         tl.TextColor3 = currentText1
-        tl.Size = UDim2.new(0,322,0,tl.TextBounds.Y)
         table.insert(text1,tl)
-        scroll_2.CanvasSize = UDim2.new(0,0,0,alls+tl.TextBounds.Y)
-        scroll_2.CanvasPosition = Vector2.new(0,scroll_2.CanvasPosition.Y+tl.TextBounds.Y)
+        scroll_2.CanvasSize = UDim2.new(0,0,0,alls+h)
+        scroll_2.CanvasPosition = Vector2.new(0,scroll_2.CanvasPosition.Y+h)
         tl:TweenPosition(UDim2.new(0,3,0,alls), 'In', 'Quint', 0.5)
         TweenService:Create(tl, TweenInfo.new(1.25, Enum.EasingStyle.Linear), { TextTransparency = 0 }):Play()
     end
 end
 
 function CreateJoinLabel(plr,ID)
-    if #scroll_3:GetChildren() >= 2546 then
-        scroll_3:ClearAllChildren()
+    local cards = 0
+    for _, child in pairs(scroll_3:GetChildren()) do
+        if child:IsA("Frame") then cards += 1 end
     end
+    if cards >= 2546 then
+        for _, child in pairs(scroll_3:GetChildren()) do
+            if not child:IsA("UIListLayout") then
+                child:Destroy()
+            end
+        end
+        scroll_3:SetAttribute("IYPJoinN", 0)
+    end
+    local cardH = 88
     local infoFrame = Instance.new("Frame")
     local info1 = Instance.new("TextLabel")
-    local info2 = Instance.new("TextLabel")
     local ImageLabel_3 = Instance.new("ImageLabel")
+    local joinedAt = Time()
+    local function joinCardText(since)
+        return string.format(T("logUser"), plr.Name)
+            .. "\n" .. string.format(T("logJoinedAt"), joinedAt)
+            .. "\n" .. string.format(T("logUserId"), tostring(ID)) .. "  |  " .. string.format(T("logAge"), tostring(plr.AccountAge))
+            .. "\n" .. string.format(T("logSince"), since)
+    end
     infoFrame.Name = randomString()
     infoFrame.Parent = scroll_3
     infoFrame.BackgroundColor3 = Color3.new(1, 1, 1)
     infoFrame.BackgroundTransparency = 1
-    infoFrame.BorderColor3 = Color3.new(0.105882, 0.164706, 0.207843)
-    infoFrame.Size = UDim2.new(1, 0, 0, 50)
+    infoFrame.BorderSizePixel = 0
+    infoFrame.ClipsDescendants = true
+    infoFrame.Size = UDim2.new(1, 0, 0, cardH)
+    local order = (scroll_3:GetAttribute("IYPJoinN") or 0) + 1
+    scroll_3:SetAttribute("IYPJoinN", order)
+    infoFrame.LayoutOrder = order
     info1.Name = randomString()
     info1.Parent = infoFrame
     info1.BackgroundTransparency = 1
     info1.BorderSizePixel = 0
-    info1.Position = UDim2.new(0, 45, 0, 0)
-    info1.Size = UDim2.new(0, 135, 1, 0)
+    info1.Position = UDim2.new(0, 48, 0, 4)
+    info1.Size = UDim2.new(1, -56, 1, -8)
     info1.ZIndex = 10
     info1.Font = Enum.Font.SourceSans
-    info1.FontSize = Enum.FontSize.Size14
-    info1.Text = "Username: "..plr.Name.."\nJoined Server: "..Time()
+    info1.TextSize = 13
+    info1.Text = joinCardText("...")
     info1.TextColor3 = Color3.new(1, 1, 1)
     info1.TextWrapped = true
     info1.TextXAlignment = Enum.TextXAlignment.Left
-    info2.Name = randomString()
-    info2.Parent = infoFrame
-    info2.BackgroundTransparency = 1
-    info2.BorderSizePixel = 0
-    info2.Position = UDim2.new(0, 185, 0, 0)
-    info2.Size = UDim2.new(0, 140, 1, -5)
-    info2.ZIndex = 10
-    info2.Font = Enum.Font.SourceSans
-    info2.FontSize = Enum.FontSize.Size14
-    info2.Text = "User ID: "..ID.."\nAccount Age: "..plr.AccountAge.."\nJoined Roblox: Loading..."
-    info2.TextColor3 = Color3.new(1, 1, 1)
-    info2.TextWrapped = true
-    info2.TextXAlignment = Enum.TextXAlignment.Left
-    info2.TextYAlignment = Enum.TextYAlignment.Center
+    info1.TextYAlignment = Enum.TextYAlignment.Top
     ImageLabel_3.Parent = infoFrame
     ImageLabel_3.BackgroundTransparency = 1
     ImageLabel_3.BorderSizePixel = 0
-    ImageLabel_3.Size = UDim2.new(0, 45, 1, 0)
-    ImageLabel_3.Image = Players:GetUserThumbnailAsync(ID, Enum.ThumbnailType.AvatarThumbnail, Enum.ThumbnailSize.Size420x420)
-    scroll_3.CanvasSize = UDim2.new(0, 0, 0, listlayout.AbsoluteContentSize.Y)
-    scroll_3.CanvasPosition = Vector2.new(0,scroll_2.CanvasPosition.Y+infoFrame.AbsoluteSize.Y)
+    ImageLabel_3.Position = UDim2.new(0, 4, 0, 4)
+    ImageLabel_3.Size = UDim2.new(0, 40, 0, 40)
+    pcall(function()
+        ImageLabel_3.Image = Players:GetUserThumbnailAsync(ID, Enum.ThumbnailType.AvatarThumbnail, Enum.ThumbnailSize.Size420x420)
+    end)
+    local function placeJoinCanvas()
+        if not listlayout or not scroll_3 then return end
+        local h = listlayout.AbsoluteContentSize.Y
+        if h < 1 then h = cardH end
+        scroll_3.CanvasSize = UDim2.new(0, 0, 0, h)
+        local window = scroll_3.AbsoluteSize.Y
+        scroll_3.CanvasPosition = Vector2.new(0, math.max(0, h - window))
+    end
     task.wait()
-    local success, err = pcall(function()
+    placeJoinCanvas()
+    local success = pcall(function()
         local user = game:HttpGet("https://users.roblox.com/v1/users/"..ID)
         local json = HttpService:JSONDecode(user)
         local date = json["created"]:sub(1, 10)
         local splitDates = string.split(date, "-")
-        info2.Text = string.gsub(info2.Text, "Loading...", splitDates[2].."/"..splitDates[3].."/"..splitDates[1])
+        if info1.Parent then
+            info1.Text = joinCardText(splitDates[2].."/"..splitDates[3].."/"..splitDates[1])
+        end
     end)
 
-    if not success then
-    info2.Text = "Failed to load user information: ".. err
+    if not success and info1.Parent then
+        info1.Text = joinCardText(T("logNA"))
     end
 end
 
@@ -11046,9 +11088,12 @@ end)
 
 Clear_2.MouseButton1Down:Connect(function()
     for _, child in pairs(scroll_3:GetChildren()) do
-        child:Destroy()
+        if not child:IsA("UIListLayout") then
+            child:Destroy()
+        end
     end
     scroll_3.CanvasSize = UDim2.new(0, 0, 0, 10)
+    scroll_3:SetAttribute("IYPJoinN", 0)
 end)
 
 Toggle.MouseButton1Down:Connect(function()
@@ -27215,12 +27260,12 @@ end))
 		local pingS = type(ping) == "number" and string.format("%.0f ms", ping) or "n/a"
 		local fpsS = type(fps) == "number" and string.format("%.0f", fps) or "n/a"
 		local nPlrs = tostring(#game:GetService("Players"):GetPlayers())
-		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.63"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
+		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.64"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
 		notify(T("sesTitle"), msg)
 	end)
 
 	registerBakedCmd('hotfixes', {'hf', 'patches'}, 'Shows loaded hotfixes status', 'Показывает статус встроенных хотфиксов', function()
-		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.63)")
+		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.64)")
 	end)
 
 	registerBakedCmd('whoami', {'myinfo', 'iypme'}, 'Shows your username, display name, and UserId', 'Показывает имя, никнейм и UserId', function()
@@ -27296,7 +27341,7 @@ end))
 			mem = string.format("%.1f MB", game:GetService("Stats"):GetTotalMemoryUsageMb())
 		end)
 		local body = table.concat({
-			tostring(currentVersion or "7.63"),
+			tostring(currentVersion or "7.64"),
 			name .. " " .. uid,
 			"place " .. pId,
 			"job " .. jId,
@@ -27347,7 +27392,7 @@ end))
 		local clipState = (type(setclipboard) == "function" or type(toclipboard) == "function" or type(everyClipboard) == "function") and "clip+" or "clip-"
 		local fs = (type(writefile) == "function" and type(readfile) == "function") and "fs+" or "fs-"
 		local hook = (type(hookfunction) == "function" or type(hookfunc) == "function") and "hook+" or "hook-"
-		local ver = tostring(currentVersion or "7.63")
+		local ver = tostring(currentVersion or "7.64")
 		notify(T("envTitle"), table.concat({
 			ver,
 			exec,
