@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -718,7 +718,7 @@ UI_L = {
 		eeTraceSkip = "skip",
 		eeEventEnabled = "Event enabled",
 		eeCreateGroup = "+ Group",
-		eeAddToGroupPh = "Command for %s",
+		eeAddToGroupPh = "Command for %s  ·  Tab",
 		eeRunGroupEmpty = "No enabled commands in this group",
 		eeRunGroupOk = "Ran %d commands",
 		eeGroupReserved = "That group name is reserved",
@@ -853,6 +853,7 @@ UI_L = {
 		histCleared = "History",
 		histClearedText = "Command history cleared",
 		eeNoCmdMatchHint = "Clear the box or type another name.",
+		eePickerMore = "Showing %d. Type more to narrow.",
 	},
 	ru = {
 		command = "Команда",
@@ -1003,7 +1004,7 @@ UI_L = {
 		eeTraceSkip = "пропуск",
 		eeEventEnabled = "Событие включено",
 		eeCreateGroup = "+ Группа",
-		eeAddToGroupPh = "Команда для %s",
+		eeAddToGroupPh = "Команда для %s  ·  Tab",
 		eeRunGroupEmpty = "В группе нет включённых команд",
 		eeRunGroupOk = "Запущено команд: %d",
 		eeGroupReserved = "Это имя группы зарезервировано",
@@ -1138,6 +1139,7 @@ UI_L = {
 		histCleared = "История",
 		histClearedText = "История команд очищена",
 		eeNoCmdMatchHint = "Очисти поле или введи другое имя.",
+		eePickerMore = "Показано %d. Введи ещё, чтобы сузить.",
 	},
 }
 
@@ -6225,6 +6227,9 @@ eventEditor = (function()
 	addBox.Focused:Connect(function()
 		local ov = center:FindFirstChild("EECmdFocus")
 		if ov then ov.Value = addBox end
+		local n = shell:GetAttribute("EESuggestTick")
+		if type(n) ~= "number" then n = 0 end
+		shell:SetAttribute("EESuggestTick", n + 1)
 	end)
 
 	local right = mk("Frame", {
@@ -8108,6 +8113,14 @@ eventEditor = (function()
 			gBox.Focused:Connect(function()
 				local ov = center:FindFirstChild("EECmdFocus")
 				if ov then ov.Value = gBox end
+				local n = shell:GetAttribute("EESuggestTick")
+				if type(n) ~= "number" then n = 0 end
+				shell:SetAttribute("EESuggestTick", n + 1)
+			end)
+			gBox:GetPropertyChangedSignal("Text"):Connect(function()
+				local n = shell:GetAttribute("EESuggestTick")
+				if type(n) ~= "number" then n = 0 end
+				shell:SetAttribute("EESuggestTick", n + 1)
 			end)
 			gBox.FocusLost:Connect(function(enter)
 				if enter then addCommandFromBox(gBox, groupName) end
@@ -8544,29 +8557,34 @@ eventEditor = (function()
 	end
 	local function applySuggestion(primary)
 		if not primary or primary == "" then return end
-		local cur = addBox.Text or ""
+		local focusOv = center:FindFirstChild("EECmdFocus")
+		local box = addBox
+		if focusOv and typeof(focusOv.Value) == "Instance" and focusOv.Value:IsA("TextBox") and focusOv.Value.Parent then
+			box = focusOv.Value
+		end
+		local cur = box.Text or ""
 		local _, tokenStart, tokenEnd = activeCommandToken(cur)
 		local before = cur:sub(1, tokenStart - 1)
 		local after = cur:sub(tokenEnd + 1)
 		if after == "" then
-			addBox.Text = before .. primary .. " "
+			box.Text = before .. primary .. " "
 			local cursor = #before + #primary + 2
 			setPickerVisible(false)
 			task.defer(function()
-				if addBox.Parent then
-					addBox:CaptureFocus()
-					addBox.CursorPosition = math.min(cursor, #addBox.Text + 1)
+				if box.Parent then
+					box:CaptureFocus()
+					box.CursorPosition = math.min(cursor, #box.Text + 1)
 				end
 			end)
 			return
 		end
-		addBox.Text = before .. primary .. after
+		box.Text = before .. primary .. after
 		local cursor = #before + #primary + 1
 		setPickerVisible(false)
 		task.defer(function()
-			if addBox.Parent then
-				addBox:CaptureFocus()
-				addBox.CursorPosition = math.min(cursor, #addBox.Text + 1)
+			if box.Parent then
+				box:CaptureFocus()
+				box.CursorPosition = math.min(cursor, #box.Text + 1)
 			end
 		end)
 	end
@@ -8578,12 +8596,17 @@ eventEditor = (function()
 		end
 		suggestionRows = {}
 		suggestionIndex = 0
-		local raw = addBox.Text or ""
+		local focusOv = center:FindFirstChild("EECmdFocus")
+		local box = addBox
+		if focusOv and typeof(focusOv.Value) == "Instance" and focusOv.Value:IsA("TextBox") and focusOv.Value.Parent then
+			box = focusOv.Value
+		end
+		local raw = box.Text or ""
 		local normalized = raw:gsub("://", "\1"):gsub("/", "\\"):gsub("\1", "://")
 		if normalized ~= raw then
-			local cursor = addBox.CursorPosition
-			addBox.Text = normalized
-			addBox.CursorPosition = cursor
+			local cursor = box.CursorPosition
+			box.Text = normalized
+			box.CursorPosition = cursor
 			return
 		end
 		local q, _, _, chained = activeCommandToken(normalized)
@@ -8626,9 +8649,19 @@ eventEditor = (function()
 			if a.score == b.score then return a.primary:lower() < b.primary:lower() end
 			return a.score < b.score
 		end)
+		local seenPrimary = {}
+		local unique = {}
+		for _, match in ipairs(matches) do
+			if not seenPrimary[match.primary] then
+				seenPrimary[match.primary] = true
+				unique[#unique + 1] = match
+			end
+		end
+		local cap = 24
+		local shown = math.min(#unique, cap)
 		local y = 0
-		for index = 1, #matches do
-			local match = matches[index]
+		for index = 1, shown do
+			local match = unique[index]
 			local primary = match.primary
 			local row = mk("TextButton", {
 				BackgroundColor3 = EE_SURFACE,
@@ -8641,6 +8674,7 @@ eventEditor = (function()
 				TextSize = 11,
 				TextColor3 = EE_TEXT,
 				AutoButtonColor = false,
+				LayoutOrder = index,
 				ZIndex = 51,
 			}, pickerHolder)
 			uiCorner(row, 6)
@@ -8658,10 +8692,27 @@ eventEditor = (function()
 			y += 29
 		end
 		if y > 0 then y -= 3 end
+		if #unique > shown then
+			local more = mk("TextLabel", {
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, 18),
+				LayoutOrder = shown + 1,
+				Text = string.format(T("eePickerMore"), shown),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Font = UI_FONT,
+				TextSize = 11,
+				TextColor3 = EE_MUTED,
+				ZIndex = 51,
+			}, pickerHolder)
+			uiPad(more, 8, 0, 8, 0)
+			y += 21
+		end
 		if #suggestionRows == 0 and q ~= "" then
 			local emptyHint = mk("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, 40),
+				LayoutOrder = 1,
 				Text = T("eeNoCmdMatch") .. "\n" .. T("eeNoCmdMatchHint"),
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -8677,7 +8728,8 @@ eventEditor = (function()
 		suggestionIndex = #suggestionRows > 0 and 1 or 0
 		styleSuggestions()
 		picker.CanvasPosition = Vector2.new(0, 0)
-		picker.CanvasSize = UDim2.new(0, math.max(1, picker.AbsoluteWindowSize.X), 0, y)
+		picker.AutomaticCanvasSize = Enum.AutomaticSize.None
+		picker.CanvasSize = UDim2.new(0, 0, 0, y + 8)
 		setPickerVisible(#suggestionRows > 0 or (q ~= "" and y > 0), y)
 	end
 	local suggestDebounceTok = 0
@@ -8690,8 +8742,14 @@ eventEditor = (function()
 		end)
 	end
 	addBox:GetPropertyChangedSignal("Text"):Connect(scheduleSuggestions)
+	shell:GetAttributeChangedSignal("EESuggestTick"):Connect(scheduleSuggestions)
 	IYR_TRACK(UserInputService.InputBegan:Connect(function(input)
-		if not main.Visible or not addBox:IsFocused() or not picker.Visible then return end
+		local focusOv = center:FindFirstChild("EECmdFocus")
+		local box = addBox
+		if focusOv and typeof(focusOv.Value) == "Instance" and focusOv.Value:IsA("TextBox") and focusOv.Value.Parent then
+			box = focusOv.Value
+		end
+		if not main.Visible or not box:IsFocused() or not picker.Visible then return end
 		if input.KeyCode == Enum.KeyCode.Down and #suggestionRows > 0 then
 			suggestionIndex = suggestionIndex % #suggestionRows + 1
 			styleSuggestions()
@@ -8705,7 +8763,7 @@ eventEditor = (function()
 			applySuggestion(row:GetAttribute("EEPrimary"))
 		elseif input.KeyCode == Enum.KeyCode.Escape then
 			setPickerVisible(false)
-			addBox:ReleaseFocus(false)
+			box:ReleaseFocus(false)
 		end
 	end))
 
@@ -26819,7 +26877,7 @@ IYR_TRACK(task.spawn(function()
     end
 end))
 
--- Native v7.63 Baked Hotfixes & Utility Commands
+-- Native v7.64 Baked Hotfixes & Utility Commands
 ;(function()
 	local function clipText(text)
 		if type(everyClipboard) == "function" then
@@ -27215,12 +27273,12 @@ end))
 		local pingS = type(ping) == "number" and string.format("%.0f ms", ping) or "n/a"
 		local fpsS = type(fps) == "number" and string.format("%.0f", fps) or "n/a"
 		local nPlrs = tostring(#game:GetService("Players"):GetPlayers())
-		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.63"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
+		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.64"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
 		notify(T("sesTitle"), msg)
 	end)
 
 	registerBakedCmd('hotfixes', {'hf', 'patches'}, 'Shows loaded hotfixes status', 'Показывает статус встроенных хотфиксов', function()
-		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.63)")
+		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.64)")
 	end)
 
 	registerBakedCmd('whoami', {'myinfo', 'iypme'}, 'Shows your username, display name, and UserId', 'Показывает имя, никнейм и UserId', function()
@@ -27296,7 +27354,7 @@ end))
 			mem = string.format("%.1f MB", game:GetService("Stats"):GetTotalMemoryUsageMb())
 		end)
 		local body = table.concat({
-			tostring(currentVersion or "7.63"),
+			tostring(currentVersion or "7.64"),
 			name .. " " .. uid,
 			"place " .. pId,
 			"job " .. jId,
@@ -27347,7 +27405,7 @@ end))
 		local clipState = (type(setclipboard) == "function" or type(toclipboard) == "function" or type(everyClipboard) == "function") and "clip+" or "clip-"
 		local fs = (type(writefile) == "function" and type(readfile) == "function") and "fs+" or "fs-"
 		local hook = (type(hookfunction) == "function" or type(hookfunc) == "function") and "hook+" or "hook-"
-		local ver = tostring(currentVersion or "7.63")
+		local ver = tostring(currentVersion or "7.64")
 		notify(T("envTitle"), table.concat({
 			ver,
 			exec,

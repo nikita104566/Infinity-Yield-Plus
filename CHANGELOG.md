@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-12-01
+
+- Automation Studio suggestions follow the command line you are typing, including inside a group, and the list stops at 24 matches instead of a blank scroll.
+
 ## 7.63 — 2026-10-06
 
 ### Added
