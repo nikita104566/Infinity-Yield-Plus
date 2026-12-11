@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -11729,24 +11729,47 @@ end
 
 function updateHintAndGhost()
     if not CmdGhost then return end
-    local typed = Cmdbar.Text or ""
+    local typed = (Cmdbar and Cmdbar.Text) or ""
     local btn = selectedCmdButton
-    if btn and btn.Visible then
-        if btn:GetAttribute("SuggestKind") == "player" then
-            CmdGhost.Text = ""
-        elseif typed ~= "" and not typed:find("%s") then
-            local first = btn.Text:match("^%S+") or btn.Text
-            if first:lower():sub(1, #typed) == typed:lower() then
-                CmdGhost.Text = typed .. first:sub(#typed + 1)
-            else
-                CmdGhost.Text = ""
+    local ghost = ""
+    if btn and btn.Visible and typed ~= "" and btn:GetAttribute("SuggestKind") ~= "player" and not btn:GetAttribute("Disabled") then
+        local word = typed:match("^(%S+)") or ""
+        if word ~= "" and typed:find("%s%S") == nil then
+            local display = tostring(btn.Text or "")
+            local argAt = display:find("[", 1, true)
+            local names = display
+            local args = ""
+            if argAt then
+                names = display:sub(1, argAt - 1):gsub("%s+$", "")
+                args = display:sub(argAt):gsub("^%s+", ""):gsub("%s+$", "")
             end
-        else
-            CmdGhost.Text = ""
+            local q = word:lower()
+            local picked = nil
+            for part in names:gmatch("[^/%s]+") do
+                if part:lower():sub(1, #q) == q then
+                    picked = part
+                    break
+                end
+            end
+            if picked then
+                local rest = picked:sub(#word + 1)
+                if typed:find("%s") then
+                    if rest == "" and args ~= "" then
+                        ghost = typed .. args
+                    end
+                else
+                    local extra = rest
+                    if args ~= "" then
+                        extra = extra .. " " .. args
+                    end
+                    if extra ~= "" then
+                        ghost = typed .. extra
+                    end
+                end
+            end
         end
-    else
-        CmdGhost.Text = ""
     end
+    CmdGhost.Text = ghost
 end
 
 function applyCmdSelection()

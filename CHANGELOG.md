@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-11
+
+### Improved
+- The command bar shows the rest of the highlighted command, including arguments such as `[player]` or `[speed]`, before Tab. An empty bar stays empty. A search with no match stays empty.
+
 ## 7.63 — 2026-10-06
 
 ### Added

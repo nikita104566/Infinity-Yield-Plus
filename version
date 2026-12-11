@@ -1,4 +1,4 @@
 {
-	"Version": "7.63",
-	"Announcement": "7.63: Baked hotfixes, custom crosshair, and UI polish"
+	"Version": "7.64",
+	"Announcement": "7.64: the command bar shows the arguments of the highlighted command"
 }
