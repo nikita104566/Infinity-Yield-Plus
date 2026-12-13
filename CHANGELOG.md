@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-13
+
+### Improved
+- Theme editor: the hue strip sits beside the color square instead of covering its left edge.
+
 ## 7.63 — 2026-10-06
 
 ### Added
