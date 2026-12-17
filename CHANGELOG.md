@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-12-17
+
+- Studio workflow cards show a long command on a second line instead of cutting it off beside the switch.
+
 ## 7.63 — 2026-10-06
 
 ### Added
