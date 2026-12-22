@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-22
+
+### Improved
+- Waypoint, alias, and plugin rows in Settings keep the name readable and leave Goto/Delete on the right; clearing the list shows the empty hint again.
+
 ## 7.63 — 2026-10-06
 
 ### Added

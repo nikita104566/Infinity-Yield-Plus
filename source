@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -3284,54 +3284,63 @@ Example_4.Name = "Example"
 Example_4.Parent = PositionsFrame
 Example_4.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
 Example_4.BorderSizePixel = 0
-Example_4.Size = UDim2.new(0, 10, 0, 20)
+Example_4.Size = UDim2.new(1, -8, 0, 22)
 Example_4.Visible = false
-Example_4.Position = UDim2.new(0, 0, 0, -5)
+Example_4.Position = UDim2.new(0, 4, 0, 0)
+Example_4.ClipsDescendants = true
 Example_4.ZIndex = 10
 table.insert(shade2,Example_4)
+uiCorner(Example_4, 4)
 
 Text_5.Name = "Text"
 Text_5.Parent = Example_4
-Text_5.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
+Text_5.BackgroundTransparency = 1
 Text_5.BorderSizePixel = 0
-Text_5.Position = UDim2.new(0, 10, 0, 0)
-Text_5.Size = UDim2.new(0, 240, 0, 20)
+Text_5.Position = UDim2.new(0, 0, 0, 0)
+Text_5.Size = UDim2.new(1, -100, 1, 0)
 Text_5.Font = Enum.Font.SourceSans
 Text_5.TextSize = 14
 Text_5.Text = "Position"
 Text_5.TextColor3 = Color3.new(1, 1, 1)
 Text_5.TextXAlignment = Enum.TextXAlignment.Left
-Text_5.ZIndex = 10
-table.insert(shade2,Text_5)
+Text_5.TextTruncate = Enum.TextTruncate.AtEnd
+Text_5.ZIndex = 11
+uiPad(Text_5, 8, 0, 4, 0)
 table.insert(text1,Text_5)
 
 Delete_6.Name = "Delete"
-Delete_6.Parent = Text_5
+Delete_6.Parent = Example_4
 Delete_6.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 Delete_6.BorderSizePixel = 0
-Delete_6.Position = UDim2.new(0, 200, 0, 0)
-Delete_6.Size = UDim2.new(0, 40, 0, 20)
+Delete_6.AnchorPoint = Vector2.new(1, 0)
+Delete_6.Position = UDim2.new(1, 0, 0, 0)
+Delete_6.Size = UDim2.new(0, 52, 1, 0)
 Delete_6.Font = Enum.Font.SourceSans
 Delete_6.TextSize = 14
 Delete_6.Text = "Delete"
-Delete_6.TextColor3 = Color3.new(0, 0, 0)
-Delete_6.ZIndex = 10
+Delete_6.TextColor3 = Color3.new(1, 1, 1)
+Delete_6.AutoButtonColor = false
+Delete_6.ZIndex = 12
+uiCorner(Delete_6, 4)
 table.insert(shade3,Delete_6)
-table.insert(text2,Delete_6)
+table.insert(text1,Delete_6)
 
 TP.Name = "TP"
-TP.Parent = Text_5
+TP.Parent = Example_4
 TP.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 TP.BorderSizePixel = 0
-TP.Position = UDim2.new(0, 155, 0, 0)
-TP.Size = UDim2.new(0, 40, 0, 20)
+TP.AnchorPoint = Vector2.new(1, 0)
+TP.Position = UDim2.new(1, -52, 0, 0)
+TP.Size = UDim2.new(0, 44, 1, 0)
 TP.Font = Enum.Font.SourceSans
 TP.TextSize = 14
 TP.Text = "Goto"
-TP.TextColor3 = Color3.new(0, 0, 0)
-TP.ZIndex = 10
+TP.TextColor3 = Color3.new(1, 1, 1)
+TP.AutoButtonColor = false
+TP.ZIndex = 12
+uiCorner(TP, 4)
 table.insert(shade3,TP)
-table.insert(text2,TP)
+table.insert(text1,TP)
 
 AliasesFrame.Name = "AliasesFrame"
 AliasesFrame.Parent = Settings
@@ -3390,39 +3399,46 @@ Example_3.Name = "Example"
 Example_3.Parent = AliasesFrame
 Example_3.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
 Example_3.BorderSizePixel = 0
-Example_3.Size = UDim2.new(0, 10, 0, 20)
+Example_3.Size = UDim2.new(1, -8, 0, 22)
 Example_3.Visible = false
+Example_3.Position = UDim2.new(0, 4, 0, 0)
+Example_3.ClipsDescendants = true
 Example_3.ZIndex = 10
 table.insert(shade2,Example_3)
+uiCorner(Example_3, 4)
 
 Text_4.Name = "Text"
 Text_4.Parent = Example_3
-Text_4.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
+Text_4.BackgroundTransparency = 1
 Text_4.BorderSizePixel = 0
-Text_4.Position = UDim2.new(0, 10, 0, 0)
-Text_4.Size = UDim2.new(0, 240, 0, 20)
+Text_4.Position = UDim2.new(0, 0, 0, 0)
+Text_4.Size = UDim2.new(1, -56, 1, 0)
 Text_4.Font = Enum.Font.SourceSans
 Text_4.TextSize = 14
 Text_4.Text = "honk"
 Text_4.TextColor3 = Color3.new(1, 1, 1)
 Text_4.TextXAlignment = Enum.TextXAlignment.Left
-Text_4.ZIndex = 10
-table.insert(shade2,Text_4)
+Text_4.TextTruncate = Enum.TextTruncate.AtEnd
+Text_4.ZIndex = 11
+uiPad(Text_4, 8, 0, 4, 0)
 table.insert(text1,Text_4)
 
 Delete_4.Name = "Delete"
-Delete_4.Parent = Text_4
+Delete_4.Parent = Example_3
 Delete_4.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 Delete_4.BorderSizePixel = 0
-Delete_4.Position = UDim2.new(0, 200, 0, 0)
-Delete_4.Size = UDim2.new(0, 40, 0, 20)
+Delete_4.AnchorPoint = Vector2.new(1, 0)
+Delete_4.Position = UDim2.new(1, 0, 0, 0)
+Delete_4.Size = UDim2.new(0, 52, 1, 0)
 Delete_4.Font = Enum.Font.SourceSans
 Delete_4.TextSize = 14
 Delete_4.Text = "Delete"
-Delete_4.TextColor3 = Color3.new(0, 0, 0)
-Delete_4.ZIndex = 10
+Delete_4.TextColor3 = Color3.new(1, 1, 1)
+Delete_4.AutoButtonColor = false
+Delete_4.ZIndex = 12
+uiCorner(Delete_4, 4)
 table.insert(shade3,Delete_4)
-table.insert(text2,Delete_4)
+table.insert(text1,Delete_4)
 
 PluginsFrame.Name = "PluginsFrame"
 PluginsFrame.Parent = Settings
@@ -3482,39 +3498,46 @@ Example_5.Name = "Example"
 Example_5.Parent = PluginsFrame
 Example_5.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
 Example_5.BorderSizePixel = 0
-Example_5.Size = UDim2.new(0, 10, 0, 20)
+Example_5.Size = UDim2.new(1, -8, 0, 22)
 Example_5.Visible = false
+Example_5.Position = UDim2.new(0, 4, 0, 0)
+Example_5.ClipsDescendants = true
 Example_5.ZIndex = 10
 table.insert(shade2,Example_5)
+uiCorner(Example_5, 4)
 
 Text_6.Name = "Text"
 Text_6.Parent = Example_5
-Text_6.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
+Text_6.BackgroundTransparency = 1
 Text_6.BorderSizePixel = 0
-Text_6.Position = UDim2.new(0, 10, 0, 0)
-Text_6.Size = UDim2.new(0, 240, 0, 20)
+Text_6.Position = UDim2.new(0, 0, 0, 0)
+Text_6.Size = UDim2.new(1, -56, 1, 0)
 Text_6.Font = Enum.Font.SourceSans
 Text_6.TextSize = 14
 Text_6.Text = "F4 > Toggle Fly"
 Text_6.TextColor3 = Color3.new(1, 1, 1)
 Text_6.TextXAlignment = Enum.TextXAlignment.Left
-Text_6.ZIndex = 10
-table.insert(shade2,Text_6)
+Text_6.TextTruncate = Enum.TextTruncate.AtEnd
+Text_6.ZIndex = 11
+uiPad(Text_6, 8, 0, 4, 0)
 table.insert(text1,Text_6)
 
 Delete_7.Name = "Delete"
-Delete_7.Parent = Text_6
+Delete_7.Parent = Example_5
 Delete_7.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 Delete_7.BorderSizePixel = 0
-Delete_7.Position = UDim2.new(0, 200, 0, 0)
-Delete_7.Size = UDim2.new(0, 40, 0, 20)
+Delete_7.AnchorPoint = Vector2.new(1, 0)
+Delete_7.Position = UDim2.new(1, 0, 0, 0)
+Delete_7.Size = UDim2.new(0, 52, 1, 0)
 Delete_7.Font = Enum.Font.SourceSans
 Delete_7.TextSize = 14
 Delete_7.Text = "Delete"
-Delete_7.TextColor3 = Color3.new(0, 0, 0)
-Delete_7.ZIndex = 10
+Delete_7.TextColor3 = Color3.new(1, 1, 1)
+Delete_7.AutoButtonColor = false
+Delete_7.ZIndex = 12
+uiCorner(Delete_7, 4)
 table.insert(shade3,Delete_7)
-table.insert(text2,Delete_7)
+table.insert(text1,Delete_7)
 
 PluginEditor.Name = randomString()
 PluginEditor.Parent = ScaledHolder
@@ -15368,8 +15391,9 @@ PositionsFrame.Delete.MouseButton1Click:Connect(function()
 end)
 
 function refreshwaypoints()
-    if #WayPoints > 0 or #pWayPoints > 0 then
-        PositionsHint:Destroy()
+    local hasAny = #WayPoints > 0 or #pWayPoints > 0
+    if PositionsHint then
+        PositionsHint.Visible = not hasAny
     end
     if Holder_4 then
         Holder_4:ClearAllChildren()
@@ -15381,20 +15405,19 @@ function refreshwaypoints()
             local newpoint = Example_4:Clone()
             newpoint.Parent = Holder_4
             newpoint.Visible = true
-            newpoint.Position = UDim2.new(0,0,0, Position + 5)
+            newpoint.Position = UDim2.new(0, 4, 0, Position + 5)
             newpoint.Text.Text = WayPoints[i].NAME
             table.insert(shade2,newpoint)
-            table.insert(shade2,newpoint.Text)
             table.insert(text1,newpoint.Text)
-            table.insert(shade3,newpoint.Text.Delete)
-            table.insert(text2,newpoint.Text.Delete)
-            table.insert(shade3,newpoint.Text.TP)
-            table.insert(text2,newpoint.Text.TP)
+            table.insert(shade3,newpoint.Delete)
+            table.insert(text1,newpoint.Delete)
+            table.insert(shade3,newpoint.TP)
+            table.insert(text1,newpoint.TP)
             Holder_4.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newpoint.Text.Delete.MouseButton1Click:Connect(function()
+            newpoint.Delete.MouseButton1Click:Connect(function()
                 execCmd('dpos '..WayPoints[i].NAME)
             end)
-            newpoint.Text.TP.MouseButton1Click:Connect(function()
+            newpoint.TP.MouseButton1Click:Connect(function()
                 execCmd("loadpos "..WayPoints[i].NAME)
             end)
             num += 1
@@ -15404,20 +15427,19 @@ function refreshwaypoints()
             local newpoint = Example_4:Clone()
             newpoint.Parent = Holder_4
             newpoint.Visible = true
-            newpoint.Position = UDim2.new(0,0,0, Position + 5)
+            newpoint.Position = UDim2.new(0, 4, 0, Position + 5)
             newpoint.Text.Text = pWayPoints[i].NAME
             table.insert(shade2,newpoint)
-            table.insert(shade2,newpoint.Text)
             table.insert(text1,newpoint.Text)
-            table.insert(shade3,newpoint.Text.Delete)
-            table.insert(text2,newpoint.Text.Delete)
-            table.insert(shade3,newpoint.Text.TP)
-            table.insert(text2,newpoint.Text.TP)
+            table.insert(shade3,newpoint.Delete)
+            table.insert(text1,newpoint.Delete)
+            table.insert(shade3,newpoint.TP)
+            table.insert(text1,newpoint.TP)
             Holder_4.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newpoint.Text.Delete.MouseButton1Click:Connect(function()
+            newpoint.Delete.MouseButton1Click:Connect(function()
                 execCmd('dpos '..pWayPoints[i].NAME)
             end)
-            newpoint.Text.TP.MouseButton1Click:Connect(function()
+            newpoint.TP.MouseButton1Click:Connect(function()
                 execCmd("loadpos "..pWayPoints[i].NAME)
             end)
             num += 1
@@ -15428,8 +15450,8 @@ end
 refreshwaypoints()
 
 function refreshaliases()
-    if #aliases > 0 then
-        AliasHint:Destroy()
+    if AliasHint then
+        AliasHint.Visible = #aliases == 0
     end
     if Holder_3 then
         Holder_3:ClearAllChildren()
@@ -15440,15 +15462,14 @@ function refreshaliases()
             local newalias = Example_3:Clone()
             newalias.Parent = Holder_3
             newalias.Visible = true
-            newalias.Position = UDim2.new(0,0,0, Position + 5)
+            newalias.Position = UDim2.new(0, 4, 0, Position + 5)
             newalias.Text.Text = aliases[i].CMD.." > "..aliases[i].ALIAS
             table.insert(shade2,newalias)
-            table.insert(shade2,newalias.Text)
             table.insert(text1,newalias.Text)
-            table.insert(shade3,newalias.Text.Delete)
-            table.insert(text2,newalias.Text.Delete)
+            table.insert(shade3,newalias.Delete)
+            table.insert(text1,newalias.Delete)
             Holder_3.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newalias.Text.Delete.MouseButton1Click:Connect(function()
+            newalias.Delete.MouseButton1Click:Connect(function()
                 execCmd('removealias '..aliases[i].ALIAS)
             end)
         end
@@ -16022,8 +16043,8 @@ function deletePlugin(name)
 end
 
 function refreshplugins(dontSave)
-    if #PluginsTable > 0 then
-        PluginsHint:Destroy()
+    if PluginsHint then
+        PluginsHint.Visible = #PluginsTable == 0
     end
     if Holder_5 then
         Holder_5:ClearAllChildren()
@@ -16035,15 +16056,14 @@ function refreshplugins(dontSave)
             local newplugin = Example_5:Clone()
             newplugin.Parent = Holder_5
             newplugin.Visible = true
-            newplugin.Position = UDim2.new(0,0,0, Position + 5)
+            newplugin.Position = UDim2.new(0, 4, 0, Position + 5)
             newplugin.Text.Text = pName
             table.insert(shade2,newplugin)
-            table.insert(shade2,newplugin.Text)
             table.insert(text1,newplugin.Text)
-            table.insert(shade3,newplugin.Text.Delete)
-            table.insert(text2,newplugin.Text.Delete)
+            table.insert(shade3,newplugin.Delete)
+            table.insert(text1,newplugin.Delete)
             Holder_5.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newplugin.Text.Delete.MouseButton1Click:Connect(function()
+            newplugin.Delete.MouseButton1Click:Connect(function()
                 deletePlugin(pName)
             end)
         end
