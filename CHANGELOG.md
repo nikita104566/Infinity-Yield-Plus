@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-23
+
+### Fixed
+- Waypoint names in Settings stay visible beside Goto and Delete, and the list keeps updating after the first point. An empty list shows how to add one (EN/RU).
+
 ## 7.63 — 2026-10-06
 
 ### Added
