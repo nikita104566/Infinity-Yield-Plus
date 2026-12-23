@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-12-23
+
+- Command toasts grow with each line, so history and list commands stay readable instead of cutting off after two lines.
+
 ## 7.63 — 2026-10-06
 
 ### Added
