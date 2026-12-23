@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -806,6 +806,7 @@ UI_L = {
 		listAliasesEmpty = "No aliases yet. Use addalias [cmd] [alias] or Settings > Edit Aliases.",
 		listKeybindsTitle = "Keybinds",
 		listKeybindsEmpty = "No keybinds yet. Settings > Edit Keybinds to add one.",
+		wpEmpty = "No waypoints yet.\nType swp name in the command bar.\nPart teleports are not saved.",
 		clrHistTitle = "History",
 		clrHistOk = "Command history cleared",
 		histTitle = "Command History",
@@ -1091,6 +1092,7 @@ UI_L = {
 		listAliasesEmpty = "Пока нет алиасов. addalias [команда] [алиас] или Настройки > Алиасы.",
 		listKeybindsTitle = "Клавиши",
 		listKeybindsEmpty = "Пока нет биндов. Настройки > Клавиши — добавить.",
+		wpEmpty = "Точек пока нет.\nНапиши swp имя в строке команд.\nТелепорт к детали не сохраняется.",
 		clrHistTitle = "История",
 		clrHistOk = "История команд очищена",
 		histTitle = "История команд",
@@ -1361,6 +1363,7 @@ function applyUiLanguage()
 	end
 	if cmdAllHeader then cmdAllHeader.Text = T("allCommands") end
 	if cmdNoMatchHint then cmdNoMatchHint.Text = T("cmdNoMatch") end
+	if PositionsHint and PositionsHint.Parent then PositionsHint.Text = T("wpEmpty") end
 	if PopupText_2 then PopupText_2.Text = T("keybindEditorTitle") end
 	if Directions then Directions.Text = T("keybindHint") end
 	if Cmdbar_2 then Cmdbar_2.PlaceholderText = T("keybindPickCmd") end
@@ -3284,52 +3287,57 @@ Example_4.Name = "Example"
 Example_4.Parent = PositionsFrame
 Example_4.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
 Example_4.BorderSizePixel = 0
-Example_4.Size = UDim2.new(0, 10, 0, 20)
+Example_4.Size = UDim2.new(1, -8, 0, 22)
 Example_4.Visible = false
-Example_4.Position = UDim2.new(0, 0, 0, -5)
+Example_4.Position = UDim2.new(0, 4, 0, -5)
+Example_4.ClipsDescendants = true
 Example_4.ZIndex = 10
 table.insert(shade2,Example_4)
 
 Text_5.Name = "Text"
 Text_5.Parent = Example_4
-Text_5.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
+Text_5.BackgroundTransparency = 1
 Text_5.BorderSizePixel = 0
-Text_5.Position = UDim2.new(0, 10, 0, 0)
-Text_5.Size = UDim2.new(0, 240, 0, 20)
-Text_5.Font = Enum.Font.SourceSans
+Text_5.Position = UDim2.new(0, 8, 0, 0)
+Text_5.Size = UDim2.new(1, -104, 1, 0)
+Text_5.Font = UI_FONT
 Text_5.TextSize = 14
 Text_5.Text = "Position"
 Text_5.TextColor3 = Color3.new(1, 1, 1)
 Text_5.TextXAlignment = Enum.TextXAlignment.Left
-Text_5.ZIndex = 10
+Text_5.TextYAlignment = Enum.TextYAlignment.Center
+Text_5.TextTruncate = Enum.TextTruncate.AtEnd
+Text_5.ZIndex = 11
 table.insert(shade2,Text_5)
 table.insert(text1,Text_5)
 
 Delete_6.Name = "Delete"
-Delete_6.Parent = Text_5
+Delete_6.Parent = Example_4
 Delete_6.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 Delete_6.BorderSizePixel = 0
-Delete_6.Position = UDim2.new(0, 200, 0, 0)
-Delete_6.Size = UDim2.new(0, 40, 0, 20)
+Delete_6.AnchorPoint = Vector2.new(1, 0.5)
+Delete_6.Position = UDim2.new(1, -4, 0.5, 0)
+Delete_6.Size = UDim2.new(0, 44, 0, 18)
 Delete_6.Font = Enum.Font.SourceSans
 Delete_6.TextSize = 14
 Delete_6.Text = "Delete"
 Delete_6.TextColor3 = Color3.new(0, 0, 0)
-Delete_6.ZIndex = 10
+Delete_6.ZIndex = 12
 table.insert(shade3,Delete_6)
 table.insert(text2,Delete_6)
 
 TP.Name = "TP"
-TP.Parent = Text_5
+TP.Parent = Example_4
 TP.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 TP.BorderSizePixel = 0
-TP.Position = UDim2.new(0, 155, 0, 0)
-TP.Size = UDim2.new(0, 40, 0, 20)
+TP.AnchorPoint = Vector2.new(1, 0.5)
+TP.Position = UDim2.new(1, -50, 0.5, 0)
+TP.Size = UDim2.new(0, 42, 0, 18)
 TP.Font = Enum.Font.SourceSans
 TP.TextSize = 14
 TP.Text = "Goto"
 TP.TextColor3 = Color3.new(0, 0, 0)
-TP.ZIndex = 10
+TP.ZIndex = 12
 table.insert(shade3,TP)
 table.insert(text2,TP)
 
@@ -3681,11 +3689,13 @@ PositionsHint.Name = "PositionsHint"
 PositionsHint.Parent = PositionsFrame
 PositionsHint.BackgroundTransparency = 1
 PositionsHint.BorderSizePixel = 0
-PositionsHint.Position = UDim2.new(0, 25, 0, 40)
-PositionsHint.Size = UDim2.new(0, 200, 0, 70)
-PositionsHint.Font = Enum.Font.SourceSansItalic
-PositionsHint.TextSize = 16
-PositionsHint.Text = "Use the 'swp' or 'setwaypoint' command to add a position using your character (NOTE: Part teleports will not save)"
+PositionsHint.Position = UDim2.new(0, 12, 0, 12)
+PositionsHint.Size = UDim2.new(1, -24, 0, 72)
+PositionsHint.Font = UI_FONT
+PositionsHint.TextSize = 14
+PositionsHint.TextXAlignment = Enum.TextXAlignment.Left
+PositionsHint.TextYAlignment = Enum.TextYAlignment.Top
+PositionsHint.Text = T("wpEmpty")
 PositionsHint.TextColor3 = Color3.new(1, 1, 1)
 PositionsHint.TextStrokeColor3 = Color3.new(1, 1, 1)
 PositionsHint.TextWrapped = true
@@ -15368,59 +15378,41 @@ PositionsFrame.Delete.MouseButton1Click:Connect(function()
 end)
 
 function refreshwaypoints()
-    if #WayPoints > 0 or #pWayPoints > 0 then
-        PositionsHint:Destroy()
+    local hasAny = #WayPoints > 0 or #pWayPoints > 0
+    if PositionsHint and PositionsHint.Parent then
+        PositionsHint.Visible = not hasAny
+        PositionsHint.Text = T("wpEmpty")
     end
     if Holder_4 then
         Holder_4:ClearAllChildren()
         Holder_4.CanvasSize = UDim2.new(0, 0, 0, 10)
-        local YSize = 25
-        local num = 1
-        for i = 1, #WayPoints do
-            local Position = ((num * YSize) - YSize)
+        local function addWaypointRow(wpName)
+            local position = #Holder_4:GetChildren() * 25
             local newpoint = Example_4:Clone()
             newpoint.Parent = Holder_4
             newpoint.Visible = true
-            newpoint.Position = UDim2.new(0,0,0, Position + 5)
-            newpoint.Text.Text = WayPoints[i].NAME
+            newpoint.Position = UDim2.new(0, 4, 0, position + 5)
+            newpoint.Size = UDim2.new(1, -8, 0, 22)
+            newpoint.Text.Text = wpName
             table.insert(shade2,newpoint)
-            table.insert(shade2,newpoint.Text)
             table.insert(text1,newpoint.Text)
-            table.insert(shade3,newpoint.Text.Delete)
-            table.insert(text2,newpoint.Text.Delete)
-            table.insert(shade3,newpoint.Text.TP)
-            table.insert(text2,newpoint.Text.TP)
-            Holder_4.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newpoint.Text.Delete.MouseButton1Click:Connect(function()
-                execCmd('dpos '..WayPoints[i].NAME)
+            table.insert(shade3,newpoint.Delete)
+            table.insert(text2,newpoint.Delete)
+            table.insert(shade3,newpoint.TP)
+            table.insert(text2,newpoint.TP)
+            Holder_4.CanvasSize = UDim2.new(0, 0, 0, position + 30)
+            newpoint.Delete.MouseButton1Click:Connect(function()
+                execCmd('dpos '..wpName)
             end)
-            newpoint.Text.TP.MouseButton1Click:Connect(function()
-                execCmd("loadpos "..WayPoints[i].NAME)
+            newpoint.TP.MouseButton1Click:Connect(function()
+                execCmd("loadpos "..wpName)
             end)
-            num += 1
+        end
+        for i = 1, #WayPoints do
+            addWaypointRow(WayPoints[i].NAME)
         end
         for i = 1, #pWayPoints do
-            local Position = ((num * YSize) - YSize)
-            local newpoint = Example_4:Clone()
-            newpoint.Parent = Holder_4
-            newpoint.Visible = true
-            newpoint.Position = UDim2.new(0,0,0, Position + 5)
-            newpoint.Text.Text = pWayPoints[i].NAME
-            table.insert(shade2,newpoint)
-            table.insert(shade2,newpoint.Text)
-            table.insert(text1,newpoint.Text)
-            table.insert(shade3,newpoint.Text.Delete)
-            table.insert(text2,newpoint.Text.Delete)
-            table.insert(shade3,newpoint.Text.TP)
-            table.insert(text2,newpoint.Text.TP)
-            Holder_4.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newpoint.Text.Delete.MouseButton1Click:Connect(function()
-                execCmd('dpos '..pWayPoints[i].NAME)
-            end)
-            newpoint.Text.TP.MouseButton1Click:Connect(function()
-                execCmd("loadpos "..pWayPoints[i].NAME)
-            end)
-            num += 1
+            addWaypointRow(pWayPoints[i].NAME)
         end
     end
 end
