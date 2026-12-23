@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -10135,10 +10135,29 @@ function notify(text,text2,length)
             Title_2.Text = 'Notification'
             Text_2.Text = text
         end
-        local bodyLen = #(Text_2.Text or "")
-        local notifyH = math.clamp(48 + math.ceil(bodyLen / 36) * 14, 64, 96)
+        local body = tostring(Text_2.Text or "")
+        local lineH = (Text_2.TextSize or 13) + 3
+        local lineCount = 1
+        for i = 1, #body do
+            if body:sub(i, i) == "\n" then
+                lineCount += 1
+            end
+        end
+        local measured = lineCount * lineH
+        pcall(function()
+            local bounds = TextService:GetTextSize(body, Text_2.TextSize, Text_2.Font, Vector2.new(226, 4000))
+            if bounds and bounds.Y and bounds.Y > 1 and (bounds.Y + 2) > measured then
+                measured = math.ceil(bounds.Y) + 2
+            end
+        end)
+        local bodyH = measured
+        local maxBodyH = 14 * lineH
+        if bodyH > maxBodyH then bodyH = maxBodyH end
+        if bodyH < 28 then bodyH = 28 end
+        local notifyH = bodyH + 36
         Notification.Size = UDim2.new(0, 250, 0, notifyH)
-        Text_2.Size = UDim2.new(1, -24, 0, notifyH - 34)
+        Text_2.Size = UDim2.new(1, -24, 0, bodyH)
+        Text_2.TextYAlignment = Enum.TextYAlignment.Top
         Notification:TweenPosition(UDim2.new(1, Notification.Position.X.Offset, 1, -notifyH), "InOut", "Quart", 0.5, true, nil)
         closeNotification = CloseButton.MouseButton1Click:Connect(function()
             Notification:TweenPosition(UDim2.new(1, Notification.Position.X.Offset, 1, 0), "InOut", "Quart", 0.5, true, nil)
@@ -27220,7 +27239,7 @@ end))
 	end)
 
 	registerBakedCmd('hotfixes', {'hf', 'patches'}, 'Shows loaded hotfixes status', 'Показывает статус встроенных хотфиксов', function()
-		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.63)")
+		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.64)")
 	end)
 
 	registerBakedCmd('whoami', {'myinfo', 'iypme'}, 'Shows your username, display name, and UserId', 'Показывает имя, никнейм и UserId', function()
