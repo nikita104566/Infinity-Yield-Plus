@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-24
+
+- Edit Keybinds now keeps the whole command name on the row, so long names like uninstantproximityprompts stay readable, and Russian descriptions are not cut mid-letter.
+
+
 ## 7.63 — 2026-10-06
 
 ### Added
