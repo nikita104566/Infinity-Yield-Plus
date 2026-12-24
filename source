@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -15668,8 +15668,18 @@ end
 local function shortKbDesc(title, desc)
 	local d = getLocalizedDesc(title, desc)
 	if not d or d == "" then d = T("noDesc") end
-	if #d > 52 then
-		d = d:sub(1, 50) .. "…"
+	local n = utf8.len(d)
+	if not n then
+		if #d > 48 then
+			d = d:sub(1, 46) .. "..."
+		end
+		return d
+	end
+	if n > 48 then
+		local at = utf8.offset(d, 47)
+		if at and at > 1 then
+			d = d:sub(1, at - 1) .. "..."
+		end
 	end
 	return d
 end
@@ -15746,18 +15756,34 @@ end
 local function fillKbRow(row, item)
 	local nameLbl = row:FindFirstChild("NameLbl")
 	local descLbl = row:FindFirstChild("DescLbl")
+	local primary = item.primary
 	if nameLbl then
-		nameLbl.Text = item.primary
-		if type(isFavoriteCmd) == "function" and isFavoriteCmd(item.primary) then
+		nameLbl.Text = primary
+		local textW = 7 * #tostring(primary or "")
+		local okW, bounds = pcall(function()
+			return TextService:GetTextSize(tostring(primary or ""), 12, UI_FONT_MED, Vector2.new(800, KB_ROW_H))
+		end)
+		if okW and bounds then
+			textW = bounds.X
+		end
+		local nameW = math.clamp(math.ceil(textW) + 10, 28, 230)
+		nameLbl.Size = UDim2.new(0, nameW, 1, 0)
+		if type(isFavoriteCmd) == "function" and isFavoriteCmd(primary) then
 			nameLbl.TextColor3 = Color3.fromRGB(255, 214, 102)
 		else
 			nameLbl.TextColor3 = Color3.fromRGB(244, 244, 248)
+		end
+		if descLbl then
+			local descX = 8 + nameW
+			descLbl.Position = UDim2.new(0, descX, 0, 0)
+			descLbl.Size = UDim2.new(1, -(descX + 4), 1, 0)
+			descLbl.Visible = (250 - descX) >= 28
 		end
 	end
 	if descLbl then
 		descLbl.Text = shortKbDesc(item.name, item.desc)
 	end
-	row:SetAttribute("Primary", item.primary)
+	row:SetAttribute("Primary", primary)
 end
 
 local function wireKbRowHover(row)
@@ -27215,7 +27241,7 @@ end))
 		local pingS = type(ping) == "number" and string.format("%.0f ms", ping) or "n/a"
 		local fpsS = type(fps) == "number" and string.format("%.0f", fps) or "n/a"
 		local nPlrs = tostring(#game:GetService("Players"):GetPlayers())
-		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.63"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
+		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.64"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
 		notify(T("sesTitle"), msg)
 	end)
 
@@ -27296,7 +27322,7 @@ end))
 			mem = string.format("%.1f MB", game:GetService("Stats"):GetTotalMemoryUsageMb())
 		end)
 		local body = table.concat({
-			tostring(currentVersion or "7.63"),
+			tostring(currentVersion or "7.64"),
 			name .. " " .. uid,
 			"place " .. pId,
 			"job " .. jId,
@@ -27347,7 +27373,7 @@ end))
 		local clipState = (type(setclipboard) == "function" or type(toclipboard) == "function" or type(everyClipboard) == "function") and "clip+" or "clip-"
 		local fs = (type(writefile) == "function" and type(readfile) == "function") and "fs+" or "fs-"
 		local hook = (type(hookfunction) == "function" or type(hookfunc) == "function") and "hook+" or "hook-"
-		local ver = tostring(currentVersion or "7.63")
+		local ver = tostring(currentVersion or "7.64")
 		notify(T("envTitle"), table.concat({
 			ver,
 			exec,
