@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -11733,7 +11733,17 @@ function updateHintAndGhost()
     local btn = selectedCmdButton
     if btn and btn.Visible then
         if btn:GetAttribute("SuggestKind") == "player" then
-            CmdGhost.Text = ""
+            local value = tostring(btn:GetAttribute("SuggestValue") or "")
+            local lastSeg = typed:match("[^\\]*$") or typed
+            local partial = ""
+            if not lastSeg:match("%s$") then
+                partial = lastSeg:match("(%S+)$") or ""
+            end
+            local rest = ""
+            if value ~= "" and partial ~= "" and lastSeg:find("%s") and #partial < #value and value:lower():sub(1, #partial) == partial:lower() then
+                rest = value:sub(#partial + 1)
+            end
+            CmdGhost.Text = (rest ~= "") and (typed .. rest) or ""
         elseif typed ~= "" and not typed:find("%s") then
             local first = btn.Text:match("^%S+") or btn.Text
             if first:lower():sub(1, #typed) == typed:lower() then
