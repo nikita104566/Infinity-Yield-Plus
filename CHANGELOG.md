@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-26
+
+### Improved
+- The command bar now shows the rest of a highlighted player name in faded text while you type the start of that name.
+
 ## 7.63 — 2026-10-06
 
 ### Added
