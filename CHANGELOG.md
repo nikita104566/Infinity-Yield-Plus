@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.64 — 2026-12-27
+
+### Improved
+- Studio event list shows the full event name: the command count sits on the category line, so OnCharacterRemoving is no longer cut off.
+
 ## 7.63 — 2026-10-06
 
 ### Added
