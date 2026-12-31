@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.64 — 2026-12-31
+
+- Alias list shows every shortcut (a second one no longer disappears), the name stops before Delete, and Clear brings the hint back in EN/RU.
+
 ## 7.63 — 2026-10-06
 
 ### Added
