@@ -537,7 +537,7 @@ if makefolder and isfolder and writefile and isfile and readfile then
     end)
 end
 
-currentVersion = '7.63'
+currentVersion = '7.64'
 BRAND_NAME = 'Infinity Yield Plus'
 
 PANEL_W = 300
@@ -804,6 +804,8 @@ UI_L = {
 		listPluginsEmpty = "No plugins loaded yet",
 		listAliasesTitle = "Aliases",
 		listAliasesEmpty = "No aliases yet. Use addalias [cmd] [alias] or Settings > Edit Aliases.",
+		aliasHint = "No aliases yet.\naddalias [command] [shortcut]",
+		aliasDelete = "Delete",
 		listKeybindsTitle = "Keybinds",
 		listKeybindsEmpty = "No keybinds yet. Settings > Edit Keybinds to add one.",
 		clrHistTitle = "History",
@@ -1089,6 +1091,8 @@ UI_L = {
 		listPluginsEmpty = "Плагины ещё не загружены",
 		listAliasesTitle = "Алиасы",
 		listAliasesEmpty = "Пока нет алиасов. addalias [команда] [алиас] или Настройки > Алиасы.",
+		aliasHint = "Пока нет алиасов.\naddalias [команда] [сокращение]",
+		aliasDelete = "Удал.",
 		listKeybindsTitle = "Клавиши",
 		listKeybindsEmpty = "Пока нет биндов. Настройки > Клавиши — добавить.",
 		clrHistTitle = "История",
@@ -1361,6 +1365,10 @@ function applyUiLanguage()
 	end
 	if cmdAllHeader then cmdAllHeader.Text = T("allCommands") end
 	if cmdNoMatchHint then cmdNoMatchHint.Text = T("cmdNoMatch") end
+	if AliasHint then AliasHint.Text = T("aliasHint") end
+	if type(refreshaliases) == "function" then
+		refreshaliases()
+	end
 	if PopupText_2 then PopupText_2.Text = T("keybindEditorTitle") end
 	if Directions then Directions.Text = T("keybindHint") end
 	if Cmdbar_2 then Cmdbar_2.PlaceholderText = T("keybindPickCmd") end
@@ -3390,39 +3398,43 @@ Example_3.Name = "Example"
 Example_3.Parent = AliasesFrame
 Example_3.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
 Example_3.BorderSizePixel = 0
-Example_3.Size = UDim2.new(0, 10, 0, 20)
+Example_3.Size = UDim2.new(1, -8, 0, 22)
 Example_3.Visible = false
 Example_3.ZIndex = 10
 table.insert(shade2,Example_3)
+uiCorner(Example_3, 4)
 
 Text_4.Name = "Text"
 Text_4.Parent = Example_3
-Text_4.BackgroundColor3 = Color3.fromRGB(46, 46, 47)
+Text_4.BackgroundTransparency = 1
 Text_4.BorderSizePixel = 0
-Text_4.Position = UDim2.new(0, 10, 0, 0)
-Text_4.Size = UDim2.new(0, 240, 0, 20)
-Text_4.Font = Enum.Font.SourceSans
-Text_4.TextSize = 14
-Text_4.Text = "honk"
+Text_4.Position = UDim2.new(0, 0, 0, 0)
+Text_4.Size = UDim2.new(1, -56, 1, 0)
+Text_4.Font = UI_FONT
+Text_4.TextSize = 13
+Text_4.Text = "f  >  fly"
 Text_4.TextColor3 = Color3.new(1, 1, 1)
 Text_4.TextXAlignment = Enum.TextXAlignment.Left
+Text_4.TextTruncate = Enum.TextTruncate.AtEnd
 Text_4.ZIndex = 10
-table.insert(shade2,Text_4)
+uiPad(Text_4, 8, 0, 4, 0)
 table.insert(text1,Text_4)
 
 Delete_4.Name = "Delete"
 Delete_4.Parent = Text_4
 Delete_4.BackgroundColor3 = Color3.fromRGB(78, 78, 79)
 Delete_4.BorderSizePixel = 0
-Delete_4.Position = UDim2.new(0, 200, 0, 0)
-Delete_4.Size = UDim2.new(0, 40, 0, 20)
-Delete_4.Font = Enum.Font.SourceSans
-Delete_4.TextSize = 14
+Delete_4.AnchorPoint = Vector2.new(1, 0.5)
+Delete_4.Position = UDim2.new(1, 52, 0.5, 0)
+Delete_4.Size = UDim2.new(0, 48, 0, 18)
+Delete_4.Font = UI_FONT
+Delete_4.TextSize = 12
 Delete_4.Text = "Delete"
-Delete_4.TextColor3 = Color3.new(0, 0, 0)
-Delete_4.ZIndex = 10
+Delete_4.TextColor3 = Color3.fromRGB(245, 245, 247)
+Delete_4.AutoButtonColor = false
+Delete_4.ZIndex = 11
+uiCorner(Delete_4, 4)
 table.insert(shade3,Delete_4)
-table.insert(text2,Delete_4)
 
 PluginsFrame.Name = "PluginsFrame"
 PluginsFrame.Parent = Settings
@@ -3651,14 +3663,16 @@ AliasHint.Name = "AliasHint"
 AliasHint.Parent = AliasesFrame
 AliasHint.BackgroundTransparency = 1
 AliasHint.BorderSizePixel = 0
-AliasHint.Position = UDim2.new(0, 25, 0, 40)
-AliasHint.Size = UDim2.new(0, 200, 0, 50)
-AliasHint.Font = Enum.Font.SourceSansItalic
-AliasHint.TextSize = 16
-AliasHint.Text = "Add aliases by using the 'addalias' command"
-AliasHint.TextColor3 = Color3.new(1, 1, 1)
-AliasHint.TextStrokeColor3 = Color3.new(1, 1, 1)
+AliasHint.Position = UDim2.new(0, 16, 0, 28)
+AliasHint.Size = UDim2.new(1, -32, 0, 72)
+AliasHint.Font = UI_FONT
+AliasHint.TextSize = 13
+AliasHint.Text = T("aliasHint")
+AliasHint.TextColor3 = Color3.fromRGB(186, 182, 204)
+AliasHint.TextStrokeTransparency = 1
 AliasHint.TextWrapped = true
+AliasHint.TextXAlignment = Enum.TextXAlignment.Center
+AliasHint.TextYAlignment = Enum.TextYAlignment.Top
 AliasHint.ZIndex = 10
 table.insert(text1,AliasHint)
 
@@ -15428,29 +15442,44 @@ end
 refreshwaypoints()
 
 function refreshaliases()
-    if #aliases > 0 then
-        AliasHint:Destroy()
+    local n = (type(aliases) == "table") and #aliases or 0
+    if AliasHint and AliasHint.Parent then
+        AliasHint.Visible = n == 0
+        AliasHint.Text = T("aliasHint")
     end
-    if Holder_3 then
-        Holder_3:ClearAllChildren()
-        Holder_3.CanvasSize = UDim2.new(0, 0, 0, 10)
-        for i = 1, #aliases do
-            local YSize = 25
-            local Position = ((i * YSize) - YSize)
-            local newalias = Example_3:Clone()
-            newalias.Parent = Holder_3
-            newalias.Visible = true
-            newalias.Position = UDim2.new(0,0,0, Position + 5)
-            newalias.Text.Text = aliases[i].CMD.." > "..aliases[i].ALIAS
-            table.insert(shade2,newalias)
-            table.insert(shade2,newalias.Text)
-            table.insert(text1,newalias.Text)
-            table.insert(shade3,newalias.Text.Delete)
-            table.insert(text2,newalias.Text.Delete)
-            Holder_3.CanvasSize = UDim2.new(0,0,0, Position + 30)
-            newalias.Text.Delete.MouseButton1Click:Connect(function()
-                execCmd('removealias '..aliases[i].ALIAS)
-            end)
+    if not Holder_3 then return end
+    Holder_3:ClearAllChildren()
+    Holder_3.CanvasSize = UDim2.new(0, 0, 0, 8)
+    if n == 0 then return end
+    local ySize = 26
+    for i = 1, n do
+        local entry = aliases[i]
+        if type(entry) == "table" and entry.ALIAS and entry.CMD then
+            local y = (i - 1) * ySize
+            local row = Example_3:Clone()
+            row.Parent = Holder_3
+            row.Visible = true
+            row.Position = UDim2.new(0, 4, 0, y + 4)
+            row.Size = UDim2.new(1, -8, 0, 22)
+            table.insert(shade2, row)
+            local label = row:FindFirstChild("Text")
+            if label then
+                label.Text = tostring(entry.ALIAS) .. "  >  " .. tostring(entry.CMD)
+                table.insert(text1, label)
+                local del = label:FindFirstChild("Delete")
+                if del then
+                    local bg = currentShade3 or del.BackgroundColor3
+                    del.BackgroundColor3 = bg
+                    local lum = (bg.R * 0.299) + (bg.G * 0.587) + (bg.B * 0.114)
+                    del.TextColor3 = (lum > 0.62) and Color3.fromRGB(20, 20, 24) or Color3.fromRGB(245, 245, 247)
+                    del.Text = T("aliasDelete")
+                    local aliasName = tostring(entry.ALIAS)
+                    del.MouseButton1Click:Connect(function()
+                        execCmd("removealias " .. aliasName)
+                    end)
+                end
+            end
+            Holder_3.CanvasSize = UDim2.new(0, 0, 0, y + 32)
         end
     end
 end
@@ -26819,7 +26848,7 @@ IYR_TRACK(task.spawn(function()
     end
 end))
 
--- Native v7.63 Baked Hotfixes & Utility Commands
+-- Native v7.64 Baked Hotfixes & Utility Commands
 ;(function()
 	local function clipText(text)
 		if type(everyClipboard) == "function" then
@@ -27215,12 +27244,12 @@ end))
 		local pingS = type(ping) == "number" and string.format("%.0f ms", ping) or "n/a"
 		local fpsS = type(fps) == "number" and string.format("%.0f", fps) or "n/a"
 		local nPlrs = tostring(#game:GetService("Players"):GetPlayers())
-		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.63"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
+		local msg = string.format("v%s\nPlace %s · %s players\nPing %s · FPS %s", tostring(currentVersion or "7.64"), tostring(game.PlaceId or "?"), nPlrs, pingS, fpsS)
 		notify(T("sesTitle"), msg)
 	end)
 
 	registerBakedCmd('hotfixes', {'hf', 'patches'}, 'Shows loaded hotfixes status', 'Показывает статус встроенных хотфиксов', function()
-		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.63)")
+		notify(T("hfTitle"), "754+ 755+ 756+ 757+ 758+ 759+ 760+ 761+ 762+ (baked v7.64)")
 	end)
 
 	registerBakedCmd('whoami', {'myinfo', 'iypme'}, 'Shows your username, display name, and UserId', 'Показывает имя, никнейм и UserId', function()
@@ -27296,7 +27325,7 @@ end))
 			mem = string.format("%.1f MB", game:GetService("Stats"):GetTotalMemoryUsageMb())
 		end)
 		local body = table.concat({
-			tostring(currentVersion or "7.63"),
+			tostring(currentVersion or "7.64"),
 			name .. " " .. uid,
 			"place " .. pId,
 			"job " .. jId,
@@ -27347,7 +27376,7 @@ end))
 		local clipState = (type(setclipboard) == "function" or type(toclipboard) == "function" or type(everyClipboard) == "function") and "clip+" or "clip-"
 		local fs = (type(writefile) == "function" and type(readfile) == "function") and "fs+" or "fs-"
 		local hook = (type(hookfunction) == "function" or type(hookfunc) == "function") and "hook+" or "hook-"
-		local ver = tostring(currentVersion or "7.63")
+		local ver = tostring(currentVersion or "7.64")
 		notify(T("envTitle"), table.concat({
 			ver,
 			exec,
